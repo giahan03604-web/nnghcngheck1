@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Kiểm tra Cuối kỳ I - Công nghệ 11</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .question-card {
+            scroll-margin-top: 120px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Cố định -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Tiêu đề & Icon -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-600 text-white p-2 rounded-xl shadow-sm">
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                                Ôn tập Kiểm tra Cuối kỳ I - Công nghệ 11
+                            </h1>
+                            <p class="text-xs text-slate-500 font-medium">Tổng hợp 56 câu hỏi (Phần I: 50 câu • Phần II: 6 câu Đúng/Sai)</p>
+                        </div>
+                    </div>
+                    <!-- Nút mở Navigator trên Mobile -->
+                    <button id="mobileNavToggle" class="lg:hidden p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Thống kê nhanh: Số câu đã làm & Đồng hồ -->
+                <div class="flex items-center gap-3 sm:gap-4 text-sm">
+                    <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg font-medium text-slate-700">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600"></i>
+                        <span>Đã làm: <strong id="progressCount" class="text-slate-900">0/56</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg font-mono font-semibold text-amber-700">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span id="timerDisplay">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh tiến độ (Progress bar) -->
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mb-2">
+                <div id="progressBar" class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh điều khiển -->
+    <div class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-end gap-3">
+            <!-- Các nút hành động -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnShuffle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    <span>Xáo trộn</span>
+                </button>
+                <button id="btnRetryWrong" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>Làm lại câu sai</span>
+                    <span id="wrongBadge" class="hidden bg-rose-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+                </button>
+                <button id="btnReset" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Làm lại</span>
+                </button>
+                <button id="btnSubmit" class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Nộp bài</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row gap-6 items-start">
+            
+            <!-- Khu vực câu hỏi -->
+            <div class="flex-1 w-full space-y-6">
+                
+                <!-- Banner Kết quả (Ẩn mặc định, hiện khi nộp bài) -->
+                <div id="resultBanner" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center space-y-4">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 text-blue-600">
+                        <i data-lucide="trophy" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Hoàn thành bài làm!</h2>
+                        <p class="text-slate-500 mt-1">Dưới đây là kết quả chi tiết của bạn</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto pt-2">
+                        <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
+                            <div class="text-xs font-medium text-blue-600 uppercase">Tổng điểm (Thang 10)</div>
+                            <div id="scoreTotal" class="text-2xl font-extrabold text-blue-700 mt-1">0.0</div>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+                            <div class="text-xs font-medium text-emerald-600 uppercase">Số câu đúng</div>
+                            <div id="scoreCorrect" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+                        </div>
+                        <div class="bg-rose-50 p-3 rounded-xl border border-rose-100">
+                            <div class="text-xs font-medium text-rose-600 uppercase">Số câu sai</div>
+                            <div id="scoreWrong" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div class="text-xs font-medium text-slate-600 uppercase">Thời gian làm</div>
+                            <div id="scoreTime" class="text-2xl font-extrabold text-slate-700 mt-1">00:00</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        * Cách tính điểm: Phần I (50 câu, mỗi câu đúng 0.14đ = 7.0đ). Phần II (6 câu, mỗi câu 4 ý đúng hết được 0.5đ = 3.0đ).
+                    </p>
+                </div>
+
+                <!-- PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN -->
+                <section>
+                    <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-blue-600">
+                        <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Phần I</span>
+                        <h2 class="text-lg font-bold text-slate-900">Trắc nghiệm nhiều lựa chọn (Câu 1 - 50)</h2>
+                    </div>
+                    <div id="part1Container" class="space-y-4">
+                        <!-- Câu hỏi Phần I sẽ được render tại đây -->
+                    </div>
+                </section>
+
+                <!-- PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI -->
+                <section class="pt-6">
+                    <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-indigo-600">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Phần II</span>
+                        <h2 class="text-lg font-bold text-slate-900">Trắc nghiệm Đúng / Sai (Câu 51 - 56)</h2>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 bg-indigo-50 border border-indigo-100 p-3 rounded-xl">
+                        Trong mỗi ý <strong>a, b, c, d</strong> ở mỗi câu, thí sinh chọn <strong>Đúng</strong> hoặc <strong>Sai</strong>.
+                    </p>
+                    <div id="part2Container" class="space-y-4">
+                        <!-- Câu hỏi Phần II sẽ được render tại đây -->
+                    </div>
+                </section>
+
+                <!-- Nút nộp bài cuối trang -->
+                <div class="pt-4 pb-8 flex justify-center">
+                    <button id="btnSubmitBottom" class="flex items-center gap-2 px-8 py-3 rounded-xl text-base font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        <span>Nộp bài & Chấm điểm</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng điều hướng câu hỏi (Sidebar trên Desktop) -->
+            <aside id="navigatorDrawer" class="hidden lg:block lg:w-80 w-full sticky top-28 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="compass" class="w-4 h-4 text-blue-600"></i>
+                        Bảng câu hỏi (1 - 56)
+                    </h3>
+                    <button id="closeMobileNav" class="lg:hidden p-1 rounded-md hover:bg-slate-100 text-slate-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Chú thích màu sắc -->
+                <div class="grid grid-cols-2 gap-2 text-xs mb-4 pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span>
+                        <span class="text-slate-600">Chưa làm</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400"></span>
+                        <span class="text-slate-600">Đã làm</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-emerald-500"></span>
+                        <span class="text-slate-600">Đúng</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-rose-500"></span>
+                        <span class="text-slate-600">Sai</span>
+                    </div>
+                </div>
+
+                <div class="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider">Phần I (1 - 50)</div>
+                <div id="navGridPart1" class="grid grid-cols-5 gap-1.5 mb-4">
+                    <!-- Nút điều hướng 1-50 -->
+                </div>
+
+                <div class="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider">Phần II (51 - 56)</div>
+                <div id="navGridPart2" class="grid grid-cols-6 gap-1.5">
+                    <!-- Nút điều hướng 51-56 -->
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Overlay cho Mobile Navigator -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Custom Modal xác nhận (Thay thế alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div id="modalIconBg" class="p-2.5 rounded-full bg-blue-100 text-blue-600">
+                    <i id="modalIcon" data-lucide="help-circle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+            </div>
+            <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="modalCancel" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Hủy bỏ</button>
+                <button id="modalConfirm" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DỮ LIỆU 56 CÂU HỎI MÔN CÔNG NGHỆ 11
+        // ==========================================
+        const initialPart1 = [
+            {
+                id: 1, lesson: "Bài 7",
+                question: "Gia công cơ khí được hiểu là quá trình như thế nào?",
+                options: [
+                    "Vận chuyển nguyên vật liệu từ kho đến nơi sản xuất.",
+                    "Sử dụng máy móc, công cụ để làm thay đổi hình dáng, kích thước, tính chất vật liệu tạo thành sản phẩm.",
+                    "Kiểm tra chất lượng sản phẩm sau khi xuất xưởng.",
+                    "Vẽ thiết kế sản phẩm trên giấy hoặc máy tính."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 2, lesson: "Bài 7",
+                question: "Dựa vào sự hình thành phoi trong quá trình gia công, người ta chia gia công cơ khí thành mấy nhóm chính?",
+                options: [
+                    "2 nhóm: gia công bằng tay và gia công bằng máy.",
+                    "2 nhóm: gia công nóng và gia công nguội.",
+                    "3 nhóm: gia công không phoi, gia công có phoi và gia công cơ khí khác.",
+                    "4 nhóm: đúc, hàn, rèn, cắt gọt."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 3, lesson: "Bài 7",
+                question: "Đặc điểm chung cơ bản nhất của các phương pháp gia công không phoi (Đúc, rèn, dập...) là gì?",
+                options: [
+                    "Khối lượng vật liệu gần như không đổi, chỉ thay đổi về hình dáng và trạng thái.",
+                    "Luôn tạo ra lượng phế liệu rất lớn dưới dạng vụn kim loại.",
+                    "Chỉ thực hiện được trên các vật liệu phi kim loại.",
+                    "Độ chính xác kích thước luôn cao hơn phương pháp cắt gọt."
+                ],
+                answer: 0 // A
+            },
+            {
+                id: 4, lesson: "Bài 7",
+                question: "Trong phương pháp gia công tia lửa điện (EDM), vật liệu được bóc tách nhờ cơ chế nào?",
+                options: [
+                    "Năng lượng nhiệt của các tia lửa điện phóng ra ăn mòn vật liệu.",
+                    "Lưỡi dao cứng cắt gọt vào phôi.",
+                    "Áp lực nước cực mạnh bắn phá bề mặt.",
+                    "Phản ứng hóa học của axit."
+                ],
+                answer: 0 // A
+            },
+            {
+                id: 5, lesson: "Bài 7",
+                question: "Khi so sánh phương pháp “Rèn” và “Tiện” để chế tạo một trục máy, ưu điểm của Rèn là gì?",
+                options: [
+                    "Độ bóng bề mặt cao hơn Tiện.",
+                    "Độ chính xác kích thước cao hơn Tiện.",
+                    "Tổ chức kim loại sít chặt hơn, tăng độ bền cơ học cho chi tiết.",
+                    "Tạo ra được các hình dạng phức tạp như ren ốc dễ dàng hơn."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 6, lesson: "Bài 7",
+                question: "Gia công bằng chùm tia Laser thuộc nhóm phương pháp gia công nào?",
+                options: [
+                    "Gia công cơ khí truyền thống.",
+                    "Gia công không phoi.",
+                    "Gia công áp lực.",
+                    "Gia công cơ khí khác (phi truyền thống/đặc biệt)."
+                ],
+                answer: 3 // D
+            },
+            {
+                id: 7, lesson: "Bài 7",
+                question: "Nhược điểm chính của các phương pháp gia công có phoi (Tiện, Phay, Bào) so với gia công không phoi là gì?",
+                options: [
+                    "Không gia công được các chi tiết chính xác.",
+                    "Tốn kém vật liệu do một phần biến thành phoi vụn bỏ đi.",
+                    "Máy móc vận hành phức tạp hơn.",
+                    "Không gia công được kim loại cứng."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 8, lesson: "Bài 7",
+                question: "Phương pháp gia công bằng tia nước (Water jet) có ưu điểm gì đặc biệt so với cắt bằng Laser hay Plasma?",
+                options: [
+                    "Cắt được vật liệu dày nhất.",
+                    "Chi phí máy móc rẻ nhất.",
+                    "Không sinh nhiệt lớn, không làm biến đổi cơ tính vật liệu vùng cắt.",
+                    "Tốc độ cắt nhanh nhất."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 9, lesson: "Bài 7",
+                question: "Để gia công các vật liệu rất cứng như thủy tinh, gốm hoặc hợp kim cứng mà dao cắt thông thường không làm được, người ta thường dùng phương pháp nào?",
+                options: [
+                    "Phay",
+                    "Bào",
+                    "Gia công siêu âm hoặc tia nước có hạt mài",
+                    "Rèn"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 10, lesson: "Bài 7",
+                question: "Phương pháp cắt bằng Plasma dựa trên nguyên lý sử dụng dòng khí ở trạng thái nào để cắt kim loại?",
+                options: [
+                    "Trạng thái lỏng áp suất cao",
+                    "Trạng thái plasma nhiệt độ cực cao",
+                    "Trạng thái rắn (hạt mài)",
+                    "Trạng thái khí nén lạnh"
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 11, lesson: "Bài 8",
+                question: "Bản chất của phương pháp gia công đúc là gì?",
+                options: [
+                    "Dùng ngoại lực tác động làm biến dạng dẻo kim loại.",
+                    "Rót vật liệu lỏng vào khuôn, để nguội và định hình.",
+                    "Dùng nhiệt nung nóng chỗ tiếp xúc để dính kết kim loại.",
+                    "Dùng dao cắt gọt bỏ lớp vật liệu thừa."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 12, lesson: "Bài 8",
+                question: "Trong phương pháp gia công Tiện, chuyển động chính (chuyển động quay) là của đối tượng nào?",
+                options: [
+                    "Dao tiện",
+                    "Bàn máy",
+                    "Phôi",
+                    "Trục vít me"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 13, lesson: "Bài 8",
+                question: "Sản phẩm thu được ngay sau quá trình đúc (chưa qua gia công cắt gọt) được gọi là gì?",
+                options: [
+                    "Chi tiết máy",
+                    "Phế phẩm",
+                    "Vật đúc",
+                    "Dung dịch lỏng"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 14, lesson: "Bài 8",
+                question: "Sự khác biệt chính về nguồn nhiệt giữa “Hàn hồ quang” và “Hàn hơi” là gì?",
+                options: [
+                    "Hàn hồ quang dùng khí cháy, hàn hơi dùng điện",
+                    "Cả hai đều dùng khí cháy nhưng khác loại khí",
+                    "Hàn hồ quang dùng tia lửa điện, hàn hơi dùng phản ứng cháy của khí",
+                    "Hàn hồ quang dùng laser, hàn hơi dùng khí gas"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 15, lesson: "Bài 8",
+                question: "Trong gia công khoan, chuyển động của mũi khoan bao gồm những gì?",
+                options: [
+                    "Chỉ quay tròn tại chỗ",
+                    "Chỉ tịnh tiến đi xuống",
+                    "Phôi quay tròn và mũi khoan tịnh tiến",
+                    "Mũi khoan vừa quay tròn vừa tịnh tiến theo trục"
+                ],
+                answer: 3 // D
+            },
+            {
+                id: 16, lesson: "Bài 8",
+                question: "Muốn gia công bề mặt trụ tròn xoay (ví dụ: tiện một trục xe đạp), chuyển động tiến dao của dao tiện phải như thế nào?",
+                options: [
+                    "Tịnh tiến ngang vuông góc với trục quay của phôi",
+                    "Tịnh tiến dọc song song với trục quay của phôi",
+                    "Tịnh tiến chéo so với trục quay",
+                    "Dao đứng yên, chỉ có phôi chuyển động"
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 17, lesson: "Bài 8",
+                question: "Phương pháp gia công Phay có đặc điểm chuyển động khác biệt cơ bản so với Tiện là:",
+                options: [
+                    "Dao quay tròn, phôi tịnh tiến",
+                    "Phôi quay tròn, dao tịnh tiến",
+                    "Cả dao và phôi cùng quay tròn",
+                    "Cả dao và phôi cùng tịnh tiến"
+                ],
+                answer: 0 // A
+            },
+            {
+                id: 18, lesson: "Bài 8",
+                question: "Để cắt đứt một thanh kim loại tròn trên máy tiện, người thợ thực hiện chuyển động dao như thế nào?",
+                options: [
+                    "Tiến dao dọc từ phải sang trái",
+                    "Tiến dao ngang cắt vào tâm phôi",
+                    "Tiến dao chéo 45 độ",
+                    "Cho dao quay ngược chiều kim đồng hồ"
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 19, lesson: "Bài 8",
+                question: "Khi khoan một lỗ có đường kính lớn, quy trình hợp lý nhất để đảm bảo độ chính xác và bảo vệ mũi khoan là gì?",
+                options: [
+                    "Dùng mũi khoan lớn khoan ngay lập tức",
+                    "Dùng đột đục lỗ trước rồi mới khoan",
+                    "Khoan mồi bằng mũi nhỏ, sau đó khoan mở rộng bằng mũi lớn",
+                    "Nung nóng phôi rồi mới khoan"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 20, lesson: "Bài 8",
+                question: "Phương pháp đúc thường gặp nhược điểm gì về cơ tính của sản phẩm so với phương pháp rèn?",
+                options: [
+                    "Vật đúc dẻo hơn rèn",
+                    "Vật đúc dẫn điện tốt hơn rèn",
+                    "Vật đúc thường bị rỗ khí, nứt và chịu lực va đập kém hơn",
+                    "Vật đúc không thể gia công tiếp được"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 21, lesson: "Bài 9",
+                question: "Quy trình công nghệ gia công chi tiết được hiểu là gì?",
+                options: [
+                    "Một văn bản pháp lý quy định về an toàn lao động trong xưởng.",
+                    "Danh sách liệt kê toàn bộ máy móc thiết bị có trong nhà máy.",
+                    "Văn bản hướng dẫn các bước tiến hành gia công để tạo ra chi tiết từ phôi.",
+                    "Bản vẽ phác thảo hình dáng sơ bộ của sản phẩm cần làm."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 22, lesson: "Bài 9",
+                question: "Bước đầu tiên quan trọng nhất khi bắt đầu lập quy trình công nghệ gia công là gì?",
+                options: [
+                    "Vận hành máy chạy thử không tải.",
+                    "Đọc và tìm hiểu chi tiết bản vẽ.",
+                    "Mài sắc tất cả các dụng cụ cắt.",
+                    "Chọn mua nguyên vật liệu giá rẻ."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 23, lesson: "Bài 9",
+                question: "Trong thuật ngữ gia công cơ khí, “phôi” là:",
+                options: [
+                    "Phần vật liệu thừa bị cắt bỏ đi.",
+                    "Dụng cụ dùng để cắt gọt kim loại.",
+                    "Sản phẩm cuối cùng đã hoàn thiện.",
+                    "Vật liệu ban đầu dùng để gia công."
+                ],
+                answer: 3 // D
+            },
+            {
+                id: 24, lesson: "Bài 9",
+                question: "Tại sao phôi được chọn thường có kích thước lớn hơn kích thước chi tiết thật một chút?",
+                options: [
+                    "Để làm cho sản phẩm nặng hơn thiết kế ban đầu.",
+                    "Để có lượng dư gia công cắt bỏ đi nhằm tạo bề mặt chính xác.",
+                    "Để dễ dàng vận chuyển từ kho ra máy gia công hơn.",
+                    "Để bù đắp lượng vật liệu bị bay hơi trong quá trình cắt."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 25, lesson: "Bài 9",
+                question: "Thông tin nào trên bản vẽ chi tiết quyết định trực tiếp đến việc chọn phương pháp gia công và độ chính xác cần thiết?",
+                options: [
+                    "Yêu cầu kỹ thuật về độ nhẵn bề mặt và dung sai kích thước.",
+                    "Khổ giấy vẽ và tỉ lệ bản vẽ.",
+                    "Tên của người thiết kế và người kiểm duyệt.",
+                    "Ngày tháng năm hoàn thành bản vẽ kỹ thuật."
+                ],
+                answer: 0 // A
+            },
+            {
+                id: 26, lesson: "Bài 9",
+                question: "Bước “Tiện mặt đầu” trong quy trình tiện thường nhằm mục đích gì?",
+                options: [
+                    "Tạo mặt phẳng chuẩn để đo kích thước chiều dài.",
+                    "Làm đẹp cho chi tiết trước khi bán.",
+                    "Tạo nhám bề mặt để sơn dễ bám hơn.",
+                    "Kiểm tra xem dao tiện có sắc hay không."
+                ],
+                answer: 0 // A
+            },
+            {
+                id: 27, lesson: "Bài 9",
+                question: "Khi tiện các chi tiết ngắn, dụng cụ nào dùng để gá kẹp phôi nhanh và phổ biến nhất?",
+                options: [
+                    "Ê tô bàn",
+                    "Kìm chết",
+                    "Mâm cặp",
+                    "Bàn từ"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 28, lesson: "Bài 9",
+                question: "Dụng cụ đo nào phù hợp để kiểm tra đường kính của trục sau khi tiện với độ chính xác cao (0.02mm)?",
+                options: [
+                    "Thước cuộn",
+                    "Thước cặp",
+                    "Thước kẻ",
+                    "Compa"
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 29, lesson: "Bài 9",
+                question: "Yếu tố nào sau đây ảnh hưởng lớn nhất đến việc chọn tốc độ quay của máy (chế độ cắt)?",
+                options: [
+                    "Vật liệu của dao và vật liệu của chi tiết gia công.",
+                    "Nhiệt độ của nhà xưởng vào mùa hè.",
+                    "Chiều cao của người vận hành máy.",
+                    "Màu sắc của máy gia công."
+                ],
+                answer: 0 // A
+            },
+            {
+                id: 30, lesson: "Bài 9",
+                question: "Một quy trình công nghệ được coi là tối ưu khi nó đảm bảo được điều gì?",
+                options: [
+                    "Thời gian gia công là dài nhất.",
+                    "Sử dụng nhiều máy móc phức tạp nhất.",
+                    "Chi phí sản xuất cao nhất.",
+                    "Đảm bảo chất lượng, năng suất cao và giá thành hạ."
+                ],
+                answer: 3 // D
+            },
+            {
+                id: 31, lesson: "Bài 11",
+                question: "Quá trình sản xuất cơ khí là quá trình tác động vào vật liệu cơ khí để biến đổi chúng thành:",
+                options: [
+                    "Các dạng năng lượng mới.",
+                    "Các bản vẽ kỹ thuật chi tiết.",
+                    "Các sản phẩm hoàn chỉnh đáp ứng nhu cầu sử dụng.",
+                    "Các công cụ lao động thô sơ."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 32, lesson: "Bài 11",
+                question: "Trong sơ đồ khối của quá trình sản xuất cơ khí, bước nào diễn ra đầu tiên sau khi tiếp nhận vật liệu?",
+                options: [
+                    "Lắp ráp sản phẩm.",
+                    "Công nghệ chế tạo phôi.",
+                    "Gia công tạo hình sản phẩm.",
+                    "Đóng gói sản phẩm."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 33, lesson: "Bài 11",
+                question: "Mục đích của công đoạn “Đóng gói sản phẩm” nằm ở cuối dây chuyền sản xuất là gì?",
+                options: [
+                    "Tăng độ cứng cho chi tiết máy.",
+                    "Thay đổi kích thước sản phẩm lần cuối.",
+                    "Bảo quản, cố định sản phẩm để thuận tiện cho việc vận chuyển và tiêu thụ.",
+                    "Kiểm tra khuyết tật bên trong sản phẩm."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 34, lesson: "Bài 11",
+                question: "Phôi được tạo ra từ phương pháp đúc hoặc rèn thường có đặc điểm gì về kích thước so với chi tiết hoàn thiện?",
+                options: [
+                    "Nhỏ hơn kích thước chi tiết thật.",
+                    "Bằng đúng kích thước chi tiết thật.",
+                    "Lớn hơn kích thước chi tiết thật một lượng dư gia công.",
+                    "Có hình dáng hoàn toàn khác biệt."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 35, lesson: "Bài 11",
+                question: "Tại sao sau bước chế tạo phôi, người ta thường phải thực hiện bước “Gia công tạo hình” (cắt gọt)?",
+                options: [
+                    "Vì phôi có độ bền quá cao.",
+                    "Để đạt được độ chính xác kích thước và độ bóng bề mặt theo yêu cầu thiết kế.",
+                    "Để làm nóng chảy phôi.",
+                    "Để thay đổi thành phần hóa học của vật liệu."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 36, lesson: "Bài 11",
+                question: "Công đoạn “Xử lý cơ tính” (như tôi, ram) có tác dụng gì đối với chi tiết máy?",
+                options: [
+                    "Làm cho chi tiết có màu sắc đẹp hơn.",
+                    "Làm tăng kích thước của chi tiết.",
+                    "Làm thay đổi tính chất vật liệu (tăng độ cứng, độ bền) để đáp ứng điều kiện làm việc.",
+                    "Làm sạch dầu mỡ trên bề mặt."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 37, lesson: "Bài 11",
+                question: "Trong quy trình sản xuất, nếu sản phẩm sau khi kiểm tra không đạt yêu cầu (bị lỗi), hướng xử lý thông thường là gì?",
+                options: [
+                    "Đóng gói và bán với giá rẻ.",
+                    "Loại bỏ (phế phẩm) hoặc quay lại các bước trước để sửa chữa (nếu được).",
+                    "Chuyển ngay sang công đoạn lắp ráp.",
+                    "Sơn phủ lên để che khuyết điểm."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 38, lesson: "Bài 11",
+                question: "Bước “Xử lý và bảo vệ bề mặt” bao gồm các hoạt động nào sau đây?",
+                options: [
+                    "Tiện, phay, bào, khoan.",
+                    "Đúc, rèn, dập.",
+                    "Sơn, mạ, phủ hóa chất chống ăn mòn.",
+                    "Lắp ráp bu lông, đai ốc."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 39, lesson: "Bài 11",
+                question: "Vai trò của bước “Lắp ráp” trong quá trình sản xuất cơ khí là gì?",
+                options: [
+                    "Tách rời các khối vật liệu lớn thành nhỏ.",
+                    "Nung nóng vật liệu để biến dạng.",
+                    "Liên kết các chi tiết máy rời rạc thành cụm chi tiết hoặc sản phẩm hoàn chỉnh.",
+                    "Kiểm tra độ cứng của vật liệu."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 40, lesson: "Bài 11",
+                question: "Một chi tiết máy sau khi gia công xong bị gỉ sét rất nhanh khi để ngoài không khí. Lỗi này do bỏ qua hoặc làm kém công đoạn nào?",
+                options: [
+                    "Chế tạo phôi",
+                    "Gia công cắt gọt",
+                    "Bảo vệ bề mặt (mạ, sơn, bôi dầu)",
+                    "Lắp ráp"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 41, lesson: "Bài 12",
+                question: "Robot công nghiệp là thiết bị tự động có khả năng gì nổi bật nhất được định nghĩa trong bài học?",
+                options: [
+                    "Tự động suy nghĩ như con người.",
+                    "Thực hiện các thao tác sản xuất theo chương trình được lập trình sẵn.",
+                    "Di chuyển với tốc độ ánh sáng.",
+                    "Tự sửa chữa khi bị hỏng hóc."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 42, lesson: "Bài 12",
+                question: "Trong một dây chuyền sản xuất ô tô, công việc hàn khung vỏ thường do robot đảm nhận thay cho con người. Lợi ích lớn nhất của việc này là gì?",
+                options: [
+                    "Robot hàn tốn ít điện năng hơn con người.",
+                    "Robot có thể trò chuyện với nhau.",
+                    "Đảm bảo độ chính xác cao, mối hàn đồng đều và tránh độc hại cho người.",
+                    "Giúp nhà máy trông hiện đại hơn để quảng cáo."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 43, lesson: "Bài 12",
+                question: "Robot lắp ráp trong dây chuyền sản xuất vi mạch điện tử cần có đặc tính kỹ thuật nào quan trọng nhất?",
+                options: [
+                    "Khả năng nâng vật nặng hàng tấn.",
+                    "Khả năng chịu nhiệt độ cao.",
+                    "Khả năng di chuyển trên địa hình gồ ghề.",
+                    "Độ chính xác vị trí cực cao và tốc độ làm việc nhanh."
+                ],
+                answer: 3 // D
+            },
+            {
+                id: 44, lesson: "Bài 12",
+                question: "Tại sao “Dây chuyền tự động mềm” (FMS) lại phù hợp với xu hướng sản xuất hiện đại?",
+                options: [
+                    "Vì nó không cần dùng điện.",
+                    "Vì nó cho phép thay đổi chủng loại sản phẩm dễ dàng để đáp ứng nhu cầu đa dạng của thị trường.",
+                    "Vì nó có năng suất cao hơn dây chuyền cứng khi sản xuất hàng loạt lớn.",
+                    "Vì nó rẻ tiền hơn dây chuyền thủ công."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 45, lesson: "Bài 12",
+                question: "Robot vận chuyển (như AGV) trong nhà máy có nhiệm vụ chính là gì?",
+                options: [
+                    "Gia công cắt gọt chi tiết.",
+                    "Kiểm tra lỗi sản phẩm.",
+                    "Di chuyển phôi, bán thành phẩm hoặc sản phẩm giữa các trạm làm việc.",
+                    "Phun sơn lên bề mặt sản phẩm."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 46, lesson: "Bài 12",
+                question: "Khi một doanh nghiệp muốn sản xuất hàng triệu chiếc đinh ốc có kích thước giống hệt nhau trong nhiều năm, họ nên đầu tư loại dây chuyền nào để tối ưu hóa lợi nhuận?",
+                options: [
+                    "Dây chuyền sản xuất thủ công.",
+                    "Dây chuyền tự động mềm.",
+                    "Dây chuyền tự động cứng.",
+                    "Thuê gia công bên ngoài."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 47, lesson: "Bài 12",
+                question: "Vai trò của Robot “cấp phôi” trong dây chuyền gia công cơ khí là gì?",
+                options: [
+                    "Dọn dẹp phoi vụn sau khi gia công.",
+                    "Lấy phôi từ băng tải hoặc kho gá lên máy và lấy chi tiết đã gia công ra ngoài.",
+                    "Mài sắc dao cắt cho máy.",
+                    "Làm mát cho máy gia công."
+                ],
+                answer: 1 // B
+            },
+            {
+                id: 48, lesson: "Bài 12",
+                question: "Robot sơn thường được sử dụng trong các nhà máy sản xuất ô tô vì lý do sức khỏe nào?",
+                options: [
+                    "Robot không bị mỏi tay",
+                    "Robot sơn đẹp hơn người",
+                    "Môi trường sơn chứa nhiều dung môi độc hại gây nguy hiểm cho phổi của con người",
+                    "Robot không cần nghỉ trưa"
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 49, lesson: "Bài 12",
+                question: "Để thay đổi sản phẩm sản xuất trên dây chuyền tự động mềm, kỹ thuật viên chủ yếu thực hiện thao tác nào?",
+                options: [
+                    "Tháo dỡ toàn bộ nhà xưởng và xây lại.",
+                    "Thay thế toàn bộ động cơ của các máy.",
+                    "Thay đổi chương trình điều khiển (phần mềm) và thay đồ gá/dụng cụ.",
+                    "Mua robot mới hoàn toàn."
+                ],
+                answer: 2 // C
+            },
+            {
+                id: 50, lesson: "Bài 12",
+                question: "“Cánh tay robot” (Robot arm) mô phỏng chức năng của bộ phận nào trên cơ thể người?",
+                options: [
+                    "Đôi chân (di chuyển)",
+                    "Bộ não (suy nghĩ)",
+                    "Cánh tay và bàn tay (thao tác)",
+                    "Đôi mắt (quan sát)"
+                ],
+                answer: 2 // C
+            }
+        ];
+
+        const initialPart2 = [
+            {
+                id: 51,
+                question: "Khi nói về khái niệm gia công cơ khí, các bạn học sinh lớp 11 có nhận định sau đây:",
+                items: [
+                    { key: "a", text: "Gia công cơ khí là quá trình thay đổi hình dạng hoặc kích thước của vật liệu bằng cách sử dụng các công cụ cơ khí.", answer: true },
+                    { key: "b", text: "Gia công cơ khí chỉ áp dụng cho các vật liệu kim loại, không thể sử dụng cho các vật liệu khác.", answer: false },
+                    { key: "c", text: "Các phương pháp gia công cơ khí bao gồm tiện, phay, khoan và mài.", answer: true },
+                    { key: "d", text: "Gia công cơ khí không ảnh hưởng đến tính chất vật lý của vật liệu, chỉ thay đổi hình dạng bên ngoài.", answer: false }
+                ]
+            },
+            {
+                id: 52,
+                question: "Trong buổi thảo luận về phương pháp gia công có phoi, các bạn học sinh có nhận xét sau đây:",
+                items: [
+                    { key: "a", text: "Gia công có phoi là quá trình gia công vật liệu trong đó phần dư của vật liệu được loại bỏ dưới dạng phoi nhờ vào sự tác động của các công cụ cắt để tạo ra sản phẩm có hình dạng và kích thước chính xác theo yêu cầu.", answer: true },
+                    { key: "b", text: "Trong phương pháp gia công có phoi, công cụ cắt không đóng vai trò quan trọng và chỉ nhiệt độ được sử dụng để làm mềm vật liệu, khiến cho quá trình gia công dễ dàng hơn.", answer: false },
+                    { key: "c", text: "Các phương pháp gia công có phoi như tiện, phay, khoan, mài đều sử dụng các công cụ cắt cơ học để loại bỏ phần dư vật liệu, giúp tạo ra các chi tiết có độ chính xác cao và bề mặt hoàn thiện.", answer: true },
+                    { key: "d", text: "Gia công có phoi là phương pháp chủ yếu được áp dụng khi sản xuất các chi tiết có yêu cầu về độ chính xác cao, hình dạng phức tạp, và bề mặt sản phẩm yêu cầu độ bóng hoặc mịn sau gia công.", answer: true }
+                ]
+            },
+            {
+                id: 53,
+                question: "Khi bàn về phương pháp gia công khoan, các bạn học sinh có các nhận xét sau đây:",
+                items: [
+                    { key: "a", text: "Khoan chỉ có thể thực hiện trên máy khoan, không thể thực hiện trên các loại máy khác.", answer: false },
+                    { key: "b", text: "Mũi khoan ruột gà là dụng cụ thông dụng trong phương pháp gia công khoan.", answer: true },
+                    { key: "c", text: "Chuyển động chính khi khoan chỉ bao gồm chuyển động quay.", answer: false },
+                    { key: "d", text: "Trên máy khoan, ngoài khoan lỗ, còn có thể mở rộng lỗ, gia công chính xác lỗ và tạo ren lỗ.", answer: true }
+                ]
+            },
+            {
+                id: 54,
+                question: "Cho phát biểu sau:",
+                items: [
+                    { key: "a", text: "Quá trình xử lý cơ tính và bảo vệ bề mặt chi tiết chỉ bao gồm các phương pháp xử lý nhiệt.", answer: false },
+                    { key: "b", text: "Yêu cầu của quá trình xử lý là đảm bảo cơ tính và chất lượng bề mặt của chi tiết cơ khí.", answer: true },
+                    { key: "c", text: "Các phương pháp kiểm tra chất lượng sản phẩm sau xử lý bao gồm đo cứng và đo độ nhám bề mặt.", answer: true },
+                    { key: "d", text: "Xử lý bảo vệ bề mặt chi tiết chỉ có thể thực hiện bằng phương pháp hóa học.", answer: false }
+                ]
+            },
+            {
+                id: 55,
+                question: "Khi tìm hiểu về các thành phần cơ bản của dây chuyền tự động, các bạn học sinh có các ý kiến sau đây:",
+                items: [
+                    { key: "a", text: "Robot hỗ trợ nhằm hỗ trợ các dịch vụ phụ như cấp phôi, lấy chi tiết.", answer: true },
+                    { key: "b", text: "Robot chức năng trực tiếp thực hiện công đoạn sản xuất như gia công, lắp ráp, sơn.", answer: true },
+                    { key: "c", text: "Máy công tác thực hiện công đoạn trong quá trình sản xuất như máy tiện, máy phay.", answer: true },
+                    { key: "d", text: "Băng tải là thiết bị duy nhất được dùng để di chuyển đối tượng trong dây chuyền tự động.", answer: false }
+                ]
+            },
+            {
+                id: 56,
+                question: "Cho phát biểu sau:",
+                items: [
+                    { key: "a", text: "Dựa vào sự hình thành phoi của quá trình gia công mà gia công cơ khí chia làm gia công không phoi và gia công cắt gọt.", answer: true },
+                    { key: "b", text: "Quá trình vận chuyển, kiểm đếm sản phẩm không phải là các quá trình gia công cơ khí.", answer: true },
+                    { key: "c", text: "Gia công cắt gọt thường sử dụng để gia công các chi tiết có độ chính xác cao.", answer: true },
+                    { key: "d", text: "Chất lượng sản phẩm gia công cơ khí chỉ được đánh giá qua độ chính xác về hình dạng và chất lượng bề mặt gia công.", answer: false }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // TRẠNG THÁI ỨNG DỤNG (STATE)
+        // ==========================================
+        let part1Questions = JSON.parse(JSON.stringify(initialPart1));
+        let part2Questions = JSON.parse(JSON.stringify(initialPart2));
+        
+        // userAnswersPart1: { [id]: optionIndex }
+        let userAnswersPart1 = {};
+        // userAnswersPart2: { [id]: { a: bool, b: bool, c: bool, d: bool } }
+        let userAnswersPart2 = {};
+
+        let isSubmitted = false;
+        let isShuffled = false;
+
+        let secondsElapsed = 0;
+        let timerInterval = null;
+
+        // ==========================================
+        // KHỞI TẠO & ĐỒNG HỒ BẤM GIỜ
+        // ==========================================
+        function startTimer() {
+            stopTimer();
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                document.getElementById('timerDisplay').textContent = formatTime(secondsElapsed);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // ==========================================
+        // XỬ LÝ MODAL XÁC NHẬN
+        // ==========================================
+        let modalCallback = null;
+        function showModal(title, message, onConfirm, isWarning = false) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            const iconBg = document.getElementById('modalIconBg');
+            const confirmBtn = document.getElementById('modalConfirm');
+            if (isWarning) {
+                iconBg.className = 'p-2.5 rounded-full bg-rose-100 text-rose-600';
+                confirmBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition';
+            } else {
+                iconBg.className = 'p-2.5 rounded-full bg-blue-100 text-blue-600';
+                confirmBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition';
+            }
+            modalCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalCallback = null;
+        }
+
+        document.getElementById('modalCancel').addEventListener('click', hideModal);
+        document.getElementById('modalConfirm').addEventListener('click', () => {
+            if (modalCallback) modalCallback();
+            hideModal();
+        });
+
+        // ==========================================
+        // RENDER GIAO DIỆN
+        // ==========================================
+        const optionLetters = ['A', 'B', 'C', 'D'];
+
+        function renderAll() {
+            renderPart1();
+            renderPart2();
+            renderNavigator();
+            updateProgress();
+            lucide.createIcons();
+        }
+
+        function renderPart1() {
+            const container = document.getElementById('part1Container');
+            container.innerHTML = '';
+
+            part1Questions.forEach((q, displayIdx) => {
+                const userAns = userAnswersPart1[q.id];
+                const showResult = (userAns !== undefined) || isSubmitted;
+                const isCorrect = userAns === q.answer;
+
+                const card = document.createElement('div');
+                card.id = `q-${q.id}`;
+                card.className = `question-card bg-white rounded-2xl border p-4 sm:p-5 shadow-sm transition-colors ${
+                    showResult
+                        ? (isCorrect ? 'border-emerald-300 bg-emerald-50/20' : (userAns !== undefined ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'))
+                        : 'border-slate-200 hover:border-blue-200'
+                }`;
+
+                let badgeHTML = `<span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${q.lesson}</span>`;
+                if (showResult) {
+                    if (userAns === undefined) {
+                        badgeHTML += `<span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">Chưa chọn</span>`;
+                    } else if (isCorrect) {
+                        badgeHTML += `<span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> Đúng</span>`;
+                    } else {
+                        badgeHTML += `<span class="text-xs font-semibold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md flex items-center gap-1"><i data-lucide="x" class="w-3 h-3"></i> Sai</span>`;
+                    }
+                }
+
+                let optionsHTML = '';
+                q.options.forEach((optText, optIdx) => {
+                    const isSelected = userAns === optIdx;
+                    const isAnswer = q.answer === optIdx;
+
+                    let btnClass = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
+                    let letterClass = 'bg-slate-100 text-slate-600 border-slate-300';
+
+                    if (showResult) {
+                        if (isAnswer) {
+                            btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                            letterClass = 'bg-emerald-500 text-white border-emerald-500';
+                        } else if (isSelected && !isAnswer) {
+                            btnClass = 'border-rose-500 bg-rose-50 text-rose-900';
+                            letterClass = 'bg-rose-500 text-white border-rose-500';
+                        } else {
+                            btnClass = 'border-slate-100 bg-slate-50/50 text-slate-400';
+                            letterClass = 'bg-slate-100 text-slate-400 border-slate-200';
+                        }
+                    } else if (isSelected) {
+                        btnClass = 'border-blue-500 bg-blue-50 text-blue-900 font-medium ring-1 ring-blue-500';
+                        letterClass = 'bg-blue-600 text-white border-blue-600';
+                    }
+
+                    optionsHTML += `
+                        <button onclick="selectPart1(${q.id}, ${optIdx})" 
+                            ${isSubmitted ? 'disabled' : ''}
+                            class="w-full text-left p-3 sm:p-3.5 rounded-xl border transition flex items-start gap-3 ${btnClass} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+                            <span class="shrink-0 w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center mt-0.5 ${letterClass}">
+                                ${optionLetters[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base leading-relaxed">${optText}</span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="text-sm font-bold text-blue-700">Câu ${q.id}</span>
+                        <div class="flex items-center gap-2">${badgeHTML}</div>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-semibold text-slate-900 mb-4 leading-relaxed">${q.question}</h3>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        ${optionsHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderPart2() {
+            const container = document.getElementById('part2Container');
+            container.innerHTML = '';
+
+            part2Questions.forEach((q) => {
+                const userMap = userAnswersPart2[q.id] || {};
+                const answeredCount = Object.keys(userMap).length;
+                const allAnswered = answeredCount === 4;
+                const allCorrect = allAnswered && q.items.every(item => userMap[item.key] === item.answer);
+                const showResultAll = isSubmitted;
+
+                const card = document.createElement('div');
+                card.id = `q-${q.id}`;
+                card.className = `question-card bg-white rounded-2xl border p-4 sm:p-5 shadow-sm transition-colors ${
+                    showResultAll
+                        ? (allCorrect ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20')
+                        : 'border-slate-200 hover:border-indigo-200'
+                }`;
+
+                let itemsHTML = '';
+                q.items.forEach(item => {
+                    const userVal = userMap[item.key]; // true | false | undefined
+                    const showItemResult = (userVal !== undefined) || isSubmitted;
+                    const isItemCorrect = userVal === item.answer;
+
+                    // Button Đúng styling
+                    let trueBtnClass = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+                    if (userVal === true) {
+                        if (showItemResult) {
+                            trueBtnClass = isItemCorrect
+                                ? 'border-emerald-500 bg-emerald-500 text-white font-semibold'
+                                : 'border-rose-500 bg-rose-500 text-white font-semibold';
+                        } else {
+                            trueBtnClass = 'border-blue-600 bg-blue-600 text-white font-semibold';
+                        }
+                    } else if (showItemResult && item.answer === true) {
+                        trueBtnClass = 'border-emerald-500 bg-emerald-50 text-emerald-700 font-semibold ring-1 ring-emerald-500';
+                    }
+
+                    // Button Sai styling
+                    let falseBtnClass = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+                    if (userVal === false) {
+                        if (showItemResult) {
+                            falseBtnClass = isItemCorrect
+                                ? 'border-emerald-500 bg-emerald-500 text-white font-semibold'
+                                : 'border-rose-500 bg-rose-500 text-white font-semibold';
+                        } else {
+                            falseBtnClass = 'border-blue-600 bg-blue-600 text-white font-semibold';
+                        }
+                    } else if (showItemResult && item.answer === false) {
+                        falseBtnClass = 'border-emerald-500 bg-emerald-50 text-emerald-700 font-semibold ring-1 ring-emerald-500';
+                    }
+
+                    let statusIcon = '';
+                    if (showItemResult && userVal !== undefined) {
+                        statusIcon = isItemCorrect
+                            ? `<span class="text-emerald-600 text-xs font-bold flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Đúng</span>`
+                            : `<span class="text-rose-600 text-xs font-bold flex items-center gap-1"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Sai</span>`;
+                    }
+
+                    itemsHTML += `
+                        <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex-1 text-sm sm:text-base text-slate-800 leading-relaxed">
+                                <span class="font-bold text-indigo-700 mr-1.5">${item.key})</span>
+                                ${item.text}
+                                ${statusIcon ? `<div class="mt-1.5">${statusIcon}</div>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="selectPart2(${q.id}, '${item.key}', true)"
+                                    ${isSubmitted ? 'disabled' : ''}
+                                    class="px-4 py-2 rounded-lg border text-sm transition ${trueBtnClass} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+                                    Đúng
+                                </button>
+                                <button onclick="selectPart2(${q.id}, '${item.key}', false)"
+                                    ${isSubmitted ? 'disabled' : ''}
+                                    class="px-4 py-2 rounded-lg border text-sm transition ${falseBtnClass} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+                                    Sai
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-bold text-indigo-700">Câu ${q.id}</span>
+                        <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Đã chọn: ${answeredCount}/4 ý</span>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-semibold text-slate-900 mb-4 leading-relaxed">${q.question}</h3>
+                    <div class="space-y-2.5">
+                        ${itemsHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderNavigator() {
+            const grid1 = document.getElementById('navGridPart1');
+            const grid2 = document.getElementById('navGridPart2');
+            grid1.innerHTML = '';
+            grid2.innerHTML = '';
+
+            // Phần I
+            part1Questions.forEach(q => {
+                const userAns = userAnswersPart1[q.id];
+                const btn = document.createElement('button');
+                btn.textContent = q.id;
+                btn.onclick = () => scrollToQuestion(q.id);
+
+                let style = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+                const showResult = (userAns !== undefined) || isSubmitted;
+
+                if (showResult) {
+                    if (userAns === undefined) {
+                        style = 'bg-amber-50 text-amber-700 border-amber-300';
+                    } else if (userAns === q.answer) {
+                        style = 'bg-emerald-500 text-white border-emerald-600';
+                    } else {
+                        style = 'bg-rose-500 text-white border-rose-600';
+                    }
+                } else if (userAns !== undefined) {
+                    style = 'bg-blue-100 text-blue-700 border-blue-400 font-bold';
+                }
+
+                btn.className = `h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${style}`;
+                grid1.appendChild(btn);
+            });
+
+            // Phần II
+            part2Questions.forEach(q => {
+                const userMap = userAnswersPart2[q.id] || {};
+                const answeredCount = Object.keys(userMap).length;
+                const allAnswered = answeredCount === 4;
+                const allCorrect = allAnswered && q.items.every(item => userMap[item.key] === item.answer);
+
+                const btn = document.createElement('button');
+                btn.textContent = q.id;
+                btn.onclick = () => scrollToQuestion(q.id);
+
+                let style = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+                if (isSubmitted || allAnswered) {
+                    style = allCorrect
+                        ? 'bg-emerald-500 text-white border-emerald-600'
+                        : 'bg-rose-500 text-white border-rose-600';
+                } else if (answeredCount > 0) {
+                    style = 'bg-blue-100 text-blue-700 border-blue-400 font-bold';
+                }
+
+                btn.className = `h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${style}`;
+                grid2.appendChild(btn);
+            });
+        }
+
+        function updateProgress() {
+            const p1Done = Object.keys(userAnswersPart1).length;
+            let p2Done = 0;
+            part2Questions.forEach(q => {
+                if (userAnswersPart2[q.id] && Object.keys(userAnswersPart2[q.id]).length === 4) {
+                    p2Done++;
+                }
+            });
+            const totalDone = p1Done + p2Done;
+            document.getElementById('progressCount').textContent = `${totalDone}/56`;
+            document.getElementById('progressBar').style.width = `${(totalDone / 56) * 100}%`;
+
+            // Cập nhật badge số lượng câu sai trên nút "Làm lại câu sai"
+            const wrongIds = getWrongQuestionIds();
+            const wrongBadge = document.getElementById('wrongBadge');
+            if (wrongBadge) {
+                if (wrongIds.length > 0) {
+                    wrongBadge.textContent = wrongIds.length;
+                    wrongBadge.classList.remove('hidden');
+                } else {
+                    wrongBadge.classList.add('hidden');
+                }
+            }
+        }
+
+        function getWrongQuestionIds() {
+            const wrongIds = [];
+            // Phần I: đã chọn nhưng sai đáp án
+            part1Questions.forEach(q => {
+                const ans = userAnswersPart1[q.id];
+                if (ans !== undefined && ans !== q.answer) {
+                    wrongIds.push(q.id);
+                }
+            });
+            // Phần II: có ít nhất 1 ý a/b/c/d đã chọn bị sai
+            part2Questions.forEach(q => {
+                const userMap = userAnswersPart2[q.id];
+                if (userMap && q.items.some(item => userMap[item.key] !== undefined && userMap[item.key] !== item.answer)) {
+                    wrongIds.push(q.id);
+                }
+            });
+            return wrongIds;
+        }
+
+        // ==========================================
+        // TƯƠNG TÁC NGƯỜI DÙNG
+        // ==========================================
+        window.selectPart1 = function(qId, optIdx) {
+            if (isSubmitted) return;
+            userAnswersPart1[qId] = optIdx;
+            renderPart1();
+            renderNavigator();
+            updateProgress();
+            lucide.createIcons();
+        };
+
+        window.selectPart2 = function(qId, key, val) {
+            if (isSubmitted) return;
+            if (!userAnswersPart2[qId]) userAnswersPart2[qId] = {};
+            userAnswersPart2[qId][key] = val;
+            renderPart2();
+            renderNavigator();
+            updateProgress();
+            lucide.createIcons();
+        };
+
+        function scrollToQuestion(id) {
+            const el = document.getElementById(`q-${id}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // Đóng drawer trên mobile
+                if (window.innerWidth < 1024) {
+                    closeMobileDrawer();
+                }
+            }
+        }
+
+        // Xáo trộn câu hỏi
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        document.getElementById('btnShuffle').addEventListener('click', () => {
+            showModal(
+                'Xáo trộn câu hỏi',
+                'Thứ tự các câu hỏi Phần I (1 - 50) sẽ được xáo trộn ngẫu nhiên. Bạn có muốn tiếp tục?',
+                () => {
+                    part1Questions = shuffleArray(part1Questions);
+                    isShuffled = true;
+                    renderAll();
+                }
+            );
+        });
+
+        // Làm lại câu sai
+        document.getElementById('btnRetryWrong').addEventListener('click', () => {
+            const wrongIds = getWrongQuestionIds();
+            if (wrongIds.length === 0) {
+                showModal(
+                    'Chưa có câu sai',
+                    'Tuyệt vời! Hiện tại bạn chưa có câu nào làm sai để làm lại.',
+                    null
+                );
+                return;
+            }
+
+            showModal(
+                'Làm lại các câu sai',
+                `Tìm thấy ${wrongIds.length} câu trả lời sai. Hệ thống sẽ xóa đáp án các câu sai (giữ nguyên các câu đúng) và cuộn tới câu sai đầu tiên để bạn làm lại nhé?`,
+                () => {
+                    // Nếu đã nộp bài thì mở lại chế độ làm bài để người dùng sửa các câu sai
+                    if (isSubmitted) {
+                        isSubmitted = false;
+                        document.getElementById('resultBanner').classList.add('hidden');
+                        startTimer();
+                    }
+
+                    // Xóa đáp án các câu sai ở Phần I và Phần II
+                    part1Questions.forEach(q => {
+                        if (wrongIds.includes(q.id)) {
+                            delete userAnswersPart1[q.id];
+                        }
+                    });
+                    part2Questions.forEach(q => {
+                        if (wrongIds.includes(q.id)) {
+                            delete userAnswersPart2[q.id];
+                        }
+                    });
+
+                    renderAll();
+                    // Cuộn tới câu sai đầu tiên
+                    scrollToQuestion(wrongIds[0]);
+                }
+            );
+        });
+
+        // Làm lại
+        document.getElementById('btnReset').addEventListener('click', () => {
+            showModal(
+                'Làm lại bài tập',
+                'Toàn bộ đáp án bạn đã chọn sẽ bị xóa và đồng hồ sẽ đếm lại từ đầu. Bạn có chắc chắn muốn làm lại?',
+                () => {
+                    userAnswersPart1 = {};
+                    userAnswersPart2 = {};
+                    isSubmitted = false;
+                    secondsElapsed = 0;
+                    document.getElementById('timerDisplay').textContent = '00:00';
+                    document.getElementById('resultBanner').classList.add('hidden');
+                    part1Questions = JSON.parse(JSON.stringify(initialPart1));
+                    part2Questions = JSON.parse(JSON.stringify(initialPart2));
+                    startTimer();
+                    renderAll();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                true
+            );
+        });
+
+        // Nộp bài
+        function handleSubmit() {
+            if (isSubmitted) return;
+            const p1Done = Object.keys(userAnswersPart1).length;
+            let p2Done = 0;
+            part2Questions.forEach(q => {
+                if (userAnswersPart2[q.id] && Object.keys(userAnswersPart2[q.id]).length === 4) {
+                    p2Done++;
+                }
+            });
+            const totalDone = p1Done + p2Done;
+            const msg = totalDone < 56
+                ? `Bạn mới hoàn thành ${totalDone}/56 câu hỏi. Bạn có chắc chắn muốn nộp bài và chấm điểm ngay bây giờ không?`
+                : 'Bạn đã hoàn thành toàn bộ 56 câu hỏi. Xác nhận nộp bài để xem kết quả chi tiết?';
+
+            showModal('Nộp bài kiểm tra', msg, () => {
+                isSubmitted = true;
+                stopTimer();
+                calculateScore();
+                renderAll();
+                document.getElementById('resultBanner').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        document.getElementById('btnSubmit').addEventListener('click', handleSubmit);
+        document.getElementById('btnSubmitBottom').addEventListener('click', handleSubmit);
+
+        function calculateScore() {
+            let p1Correct = 0;
+            let p1Wrong = 0;
+            part1Questions.forEach(q => {
+                if (userAnswersPart1[q.id] === q.answer) {
+                    p1Correct++;
+                } else {
+                    p1Wrong++;
+                }
+            });
+
+            let p2Correct = 0;
+            let p2Wrong = 0;
+            let p2Score = 0;
+            part2Questions.forEach(q => {
+                const userMap = userAnswersPart2[q.id] || {};
+                const allCorrect = q.items.every(item => userMap[item.key] === item.answer);
+                if (allCorrect) {
+                    p2Correct++;
+                    p2Score += 0.5;
+                } else {
+                    p2Wrong++;
+                    // Tính điểm thành phần nhẹ theo từng ý đúng nếu cần, ở đây tính chuẩn đúng hết câu = 0.5đ
+                }
+            });
+
+            const totalScore = (p1Correct * 0.14) + p2Score;
+            document.getElementById('scoreTotal').textContent = totalScore.toFixed(2);
+            document.getElementById('scoreCorrect').textContent = p1Correct + p2Correct;
+            document.getElementById('scoreWrong').textContent = p1Wrong + p2Wrong;
+            document.getElementById('scoreTime').textContent = formatTime(secondsElapsed);
+        }
+
+        // Mobile Drawer Navigator
+        const navDrawer = document.getElementById('navigatorDrawer');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+
+        function openMobileDrawer() {
+            navDrawer.classList.remove('hidden');
+            navDrawer.classList.add('fixed', 'inset-y-0', 'right-0', 'z-50', 'w-80', 'rounded-none', 'top-0', 'max-h-screen');
+            mobileOverlay.classList.remove('hidden');
+        }
+
+        function closeMobileDrawer() {
+            navDrawer.classList.add('hidden');
+            navDrawer.classList.remove('fixed', 'inset-y-0', 'right-0', 'z-50', 'w-80', 'rounded-none', 'top-0', 'max-h-screen');
+            mobileOverlay.classList.add('hidden');
+        }
+
+        document.getElementById('mobileNavToggle').addEventListener('click', openMobileDrawer);
+        document.getElementById('closeMobileNav').addEventListener('click', closeMobileDrawer);
+        mobileOverlay.addEventListener('click', closeMobileDrawer);
+
+        // Khởi chạy ứng dụng
+        window.onload = () => {
+            renderAll();
+            startTimer();
+        };
+    </script>
+</body>
+</html>
